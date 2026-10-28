@@ -4,13 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="46d3db73-049f-4ccb-a426-3571bc59ef90" name="Changes" comment="" />
+    <list default="true" id="46d3db73-049f-4ccb-a426-3571bc59ef90" name="Changes" comment="first commit in 2 branch" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectColorInfo">{
@@ -27,7 +32,7 @@
   "keyToString": {
     "Application.FinanceTrackerApplication.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "ty__progress",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/user/Desktop/Курсач JAva SPRING/finance-tracker"
   }
@@ -41,6 +46,28 @@
       <option name="presentableId" value="Default" />
       <updated>1793218112677</updated>
     </task>
+    <task id="LOCAL-00001" summary="first version project">
+      <option name="closed" value="true" />
+      <created>1793222696413</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1793222696413</updated>
+    </task>
+    <task id="LOCAL-00002" summary="first commit in 2 branch">
+      <option name="closed" value="true" />
+      <created>1793223063694</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1793223063694</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="first version project" />
+    <MESSAGE value="first commit in 2 branch" />
+    <option name="LAST_COMMIT_MESSAGE" value="first commit in 2 branch" />
   </component>
 </project>
