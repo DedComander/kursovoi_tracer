@@ -1,0 +1,145 @@
+/* Зимняя тема с неоновым синим. Подключается после Bootstrap. */
+:root {
+    --neon: #00c8ff;
+    --neon-2: #3a7bff;
+    --ice: #e6f6ff;
+    --glass: rgba(7, 20, 54, .72);
+}
+
+html[data-bs-theme="dark"] {
+    --bs-body-bg: #050b1f;
+    --bs-body-color: #d6ebff;
+    --bs-secondary-color: rgba(160, 205, 240, .75);
+    --bs-border-color: rgba(0, 200, 255, .25);
+    --bs-link-color-rgb: 95, 216, 255;
+    --bs-link-hover-color-rgb: 155, 231, 255;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        url("../img/winter-bg.svg") center bottom / cover no-repeat fixed,
+        linear-gradient(180deg, #050b1f 0%, #0a1a45 100%) fixed;
+}
+
+/* Падающий снег: два слоя с разной скоростью */
+body::before, body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-repeat: repeat;
+}
+body::before {
+    background-image: url("../img/snow-tile.svg");
+    background-size: 380px 380px;
+    animation: snow-a 26s linear infinite;
+}
+body::after {
+    background-image: url("../img/snow-tile.svg");
+    background-size: 240px 240px;
+    background-position: 60px 40px;
+    opacity: .55;
+    animation: snow-b 16s linear infinite;
+}
+@keyframes snow-a { from { background-position: 0 0; }       to { background-position: -380px 380px; } }
+@keyframes snow-b { from { background-position: 60px 40px; } to { background-position: 300px 280px; } }
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after { animation: none; }
+}
+body > nav, body > div, body > main { position: relative; z-index: 1; }
+
+h1, .h4 { color: var(--ice); text-shadow: 0 0 14px rgba(0, 200, 255, .55); }
+
+/* Шапка */
+.bg-winter {
+    background: linear-gradient(90deg, rgba(4, 12, 38, .94), rgba(9, 38, 98, .88)) !important;
+    border-bottom: 1px solid rgba(0, 200, 255, .5);
+    box-shadow: 0 2px 22px rgba(0, 200, 255, .28);
+    backdrop-filter: blur(6px);
+}
+.navbar-brand { font-weight: 700; letter-spacing: .3px; text-shadow: 0 0 10px var(--neon); }
+.navbar-brand img { width: 28px; height: 28px; margin-right: 6px; vertical-align: -7px; }
+.navbar .nav-link:hover { color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+
+/* Карточки: «морозное стекло» с неоновой рамкой */
+.card {
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 200, 255, .3);
+    box-shadow: 0 0 20px rgba(0, 200, 255, .12), inset 0 0 22px rgba(0, 200, 255, .04);
+}
+.card-header {
+    background: rgba(0, 200, 255, .08);
+    border-bottom: 1px solid rgba(0, 200, 255, .25);
+    color: var(--ice);
+}
+.card .fs-4 { text-shadow: 0 0 10px currentColor; }
+
+/* Таблицы и списки */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--bs-body-color);
+    --bs-table-border-color: rgba(0, 200, 255, .15);
+    --bs-table-hover-bg: rgba(0, 200, 255, .06);
+}
+.list-group-item {
+    background: transparent;
+    color: inherit;
+    border-color: rgba(0, 200, 255, .15);
+}
+
+/* Формы */
+.form-control, .form-select {
+    background-color: rgba(3, 10, 30, .72);
+    border-color: rgba(0, 200, 255, .35);
+    color: var(--ice);
+}
+.form-control:focus, .form-select:focus {
+    background-color: rgba(3, 10, 30, .9);
+    color: var(--ice);
+    border-color: var(--neon);
+    box-shadow: 0 0 0 .2rem rgba(0, 200, 255, .22), 0 0 14px rgba(0, 200, 255, .45);
+}
+.form-control::placeholder { color: rgba(150, 195, 235, .5); }
+.form-label { color: #a9d4ff; }
+option, optgroup { background: #0a1636; color: var(--ice); }
+
+/* Кнопки */
+.btn-neon {
+    color: #021024;
+    font-weight: 600;
+    border: 0;
+    background: linear-gradient(135deg, var(--neon), var(--neon-2));
+    box-shadow: 0 0 14px rgba(0, 200, 255, .55);
+}
+.btn-neon:hover, .btn-neon:focus {
+    color: #021024;
+    filter: brightness(1.12);
+    box-shadow: 0 0 24px rgba(0, 200, 255, .9);
+}
+.btn-outline-neon {
+    color: var(--neon);
+    border: 1px solid var(--neon);
+    background: transparent;
+}
+.btn-outline-neon:hover {
+    color: #021024;
+    background: var(--neon);
+    box-shadow: 0 0 18px rgba(0, 200, 255, .8);
+}
+.btn-outline-danger {
+    --bs-btn-color: #ff7a99;
+    --bs-btn-border-color: #ff7a99;
+    --bs-btn-hover-bg: #ff4d79;
+    --bs-btn-hover-border-color: #ff4d79;
+    --bs-btn-hover-color: #fff;
+}
+
+/* Доходы и расходы: ледяной мятный и холодный розовый */
+.text-success { color: #7dffd9 !important; }
+.text-danger  { color: #ff7a99 !important; }
+
+.alert { backdrop-filter: blur(6px); }
+a { text-decoration-color: rgba(95, 216, 255, .5); }

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Счета')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h4 mb-3">Счета</h1>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead><tr><th>Название</th><th>Тип</th><th class="text-end">Баланс</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="4" class="text-muted p-3">Счетов пока нет</td></tr>
+                        <tr th:each="a : ${accounts}">
+                            <td th:text="${a.name}">Счёт</td>
+                            <td th:text="${a.type.label}">Тип</td>
+                            <td class="text-end text-nowrap"
+                                th:text="${#numbers.formatDecimal(a.balance, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${a.currency}">0</td>
+                            <td class="text-end">
+                                <form th:action="@{/accounts/{id}/archive(id=${a.id})}" method="post" class="m-0"
+                                      onsubmit="return confirm('Закрыть счёт? Он исчезнет из списка, операции сохранятся.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Закрыть</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header">Новый счёт</div>
+                <div class="card-body">
+                    <form th:action="@{/accounts}" th:object="${form}" method="post">
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Название</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   maxlength="100" placeholder="Например, Карта Сбер" required>
+                            <div class="invalid-feedback" th:errors="*{name}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="type" class="form-label">Тип</label>
+                            <select class="form-select" id="type" th:field="*{type}">
+                                <option th:each="t : ${accountTypes}" th:value="${t}" th:text="${t.label}">Тип</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-5 mb-3">
+                                <label for="currency" class="form-label">Валюта</label>
+                                <select class="form-select" id="currency" th:field="*{currency}">
+                                    <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">RUB</option>
+                                </select>
+                            </div>
+                            <div class="col-7 mb-3">
+                                <label for="balance" class="form-label">Начальный баланс</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="balance" th:field="*{balance}"
+                                       th:classappend="${#fields.hasErrors('balance')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{balance}">Ошибка</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-neon w-100">Добавить счёт</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
