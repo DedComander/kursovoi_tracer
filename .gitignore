@@ -1,0 +1,22 @@
+# ---------- Maven / сборка ----------
+target/
+*.class
+
+# ---------- IntelliJ IDEA ----------
+.idea/
+*.iml
+out/
+
+# ---------- Eclipse / VS Code ----------
+.settings/
+.classpath
+.project
+.vscode/
+
+# ---------- ОС и логи ----------
+.DS_Store
+Thumbs.db
+*.log
+
+# ---------- Локальные секреты ----------
+application-local.properties
