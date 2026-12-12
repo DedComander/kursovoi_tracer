@@ -1,0 +1,162 @@
+@startuml
+!pragma layout smetana
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam entity {
+  BackgroundColor #F5F8FC
+  BorderColor #2E5B8A
+  FontName Arial
+  FontSize 10
+}
+hide circle
+title Физическая модель данных (PostgreSQL)
+
+entity "users" as user {
+  * id : SERIAL PK
+  --
+  * name : VARCHAR(100)
+  * email : VARCHAR(255) UQ
+  * password_hash : VARCHAR(255)
+  * role : VARCHAR(20)
+  * base_currency : VARCHAR(3)
+  monthly_limit : NUMERIC(15,2)
+  enabled : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "accounts" as account {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * name : VARCHAR(100)
+  * type : VARCHAR(20)
+  * currency : VARCHAR(3)
+  * balance : NUMERIC(15,2)
+  is_active : BOOLEAN
+}
+
+entity "categories" as category {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK NULL
+  * name : VARCHAR(100)
+  * type : VARCHAR(10)
+  is_system : BOOLEAN
+  parent_id : INT FK NULL
+  icon : VARCHAR(50)
+}
+
+entity "transactions" as tx {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * account_id : INT FK
+  * category_id : INT FK
+  * type : VARCHAR(10)
+  * amount : NUMERIC(15,2)
+  * currency : VARCHAR(3)
+  * amount_base : NUMERIC(15,2)
+  * exchange_rate : NUMERIC(10,4)
+  description : TEXT
+  date : DATE
+}
+
+entity "budgets" as budget {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * category_id : INT FK
+  * limit_amount : NUMERIC(15,2)
+  * currency : VARCHAR(3)
+  * period : VARCHAR(10)
+  is_active : BOOLEAN
+}
+
+entity "notifications" as notif {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * type : VARCHAR(30)
+  * message : TEXT
+  related_entity_id : INT
+  is_read : BOOLEAN
+}
+
+entity "tags" as tag {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * name : VARCHAR(50)
+  color : VARCHAR(7)
+}
+
+entity "transaction_tags" as ttags {
+  * transaction_id : INT PK FK
+  * tag_id : INT PK FK
+}
+
+entity "transfers" as transfer {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * source_account_id : INT FK
+  * target_account_id : INT FK
+  * amount : NUMERIC(15,2)
+  * currency : VARCHAR(3)
+  * direction : VARCHAR(10)
+  date : DATE
+}
+
+entity "goals" as goal {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * name : VARCHAR(200)
+  * target_amount : NUMERIC(15,2)
+  * currency : VARCHAR(3)
+  * current_amount : NUMERIC(15,2)
+  deadline : DATE
+}
+
+entity "recurring_payments" as recurring {
+  * id : SERIAL PK
+  --
+  * user_id : INT FK
+  * account_id : INT FK
+  * category_id : INT FK
+  * type : VARCHAR(10)
+  * amount : NUMERIC(15,2)
+  * currency : VARCHAR(3)
+  * frequency : VARCHAR(10)
+  next_date : DATE
+}
+
+entity "exchange_rates" as rate {
+  * id : SERIAL PK
+  --
+  * from_currency : VARCHAR(3)
+  * to_currency : VARCHAR(3)
+  * rate : NUMERIC(10,4)
+  date : DATE
+}
+
+user ||--o{ account
+user ||--o{ category
+user ||--o{ tx
+user ||--o{ budget
+user ||--o{ notif
+user ||--o{ tag
+user ||--o{ transfer
+user ||--o{ goal
+user ||--o{ recurring
+
+account ||--o{ tx
+category ||--o{ tx
+category ||--o{ category
+category ||--o{ budget
+account ||--o{ transfer
+account ||--o{ recurring
+
+tx ||--o{ ttags
+tag ||--o{ ttags
+@enduml

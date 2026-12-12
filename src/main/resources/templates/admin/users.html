@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Админка')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Админка</h1>
+    <div class="btn-group btn-group-sm">
+      <a th:href="@{/admin}" class="btn btn-outline-light active">Пользователи</a>
+      <a th:href="@{/admin/categories}" class="btn btn-outline-light">Справочники</a>
+    </div>
+  </div>
+
+  <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between">
+      <span>Пользователи</span>
+      <span class="text-muted small">всего: <span th:text="${#lists.size(users)}">0</span></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Имя</th>
+          <th>E-mail</th>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th>Регистрация</th>
+          <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.id}">1</td>
+          <td>
+            <span th:text="${u.name}">Имя</span>
+            <span class="badge text-bg-secondary ms-1"
+                  th:if="${u.email == currentUserEmail}">это вы</span>
+          </td>
+          <td th:text="${u.email}">mail@example.ru</td>
+          <td>
+            <form th:action="@{/admin/users/{id}/role(id=${u.id})}"
+                  method="post" class="d-flex gap-1 m-0">
+              <select name="role" class="form-select form-select-sm" style="width:auto"
+                      th:disabled="${u.email == currentUserEmail}">
+                <option value="USER" th:selected="${u.role.name() == 'USER'}">USER</option>
+                <option value="ADMIN" th:selected="${u.role.name() == 'ADMIN'}">ADMIN</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-light"
+                      th:disabled="${u.email == currentUserEmail}">Сменить</button>
+            </form>
+          </td>
+          <td>
+                        <span class="badge"
+                              th:classappend="${u.enabled} ? 'text-bg-success' : 'text-bg-danger'"
+                              th:text="${u.enabled} ? 'активен' : 'заблокирован'">активен</span>
+          </td>
+          <td class="text-nowrap"
+              th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</td>
+          <td class="text-end">
+            <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="m-0"
+                  th:if="${u.email != currentUserEmail}"
+                  onsubmit="return confirm('Изменить статус пользователя?');">
+              <button type="submit" class="btn btn-sm"
+                      th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                      th:text="${u.enabled} ? 'Заблокировать' : 'Разблокировать'">Заблокировать</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="small text-muted mt-3 mb-0">Блокировка и смена роли применяются при следующем входе:
+    уже открытая сессия пользователя не прерывается.</p>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

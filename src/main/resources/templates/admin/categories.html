@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Справочники')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Справочники</h1>
+        <div class="btn-group btn-group-sm">
+            <a th:href="@{/admin}" class="btn btn-outline-light">Пользователи</a>
+            <a th:href="@{/admin/categories}" class="btn btn-outline-light active">Справочники</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header">Категории</div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                        <tr><th>Название</th><th>Тип</th><th>Владелец</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="3" class="text-muted p-3">Категорий пока нет</td>
+                        </tr>
+                        <tr th:each="c : ${categories}">
+                            <td>
+                                <span th:text="${c.icon}"></span>
+                                <span th:text="${c.name}">Категория</span>
+                            </td>
+                            <td th:text="${c.type.name() == 'EXPENSE' ? 'Расход' : 'Доход'}">Расход</td>
+                            <td th:text="${c.system ? 'Системная' : c.user.name}">Системная</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header">Новая системная категория</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/categories}" th:object="${form}" method="post">
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Название</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   maxlength="100" placeholder="Например, Подписки" required>
+                            <div class="invalid-feedback" th:errors="*{name}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="type" class="form-label">Тип</label>
+                            <select class="form-select" id="type" th:field="*{type}"
+                                    th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                                <option value="EXPENSE">Расход</option>
+                                <option value="INCOME">Доход</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{type}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="icon" class="form-label">Иконка (необязательно)</label>
+                            <input type="text" class="form-control" id="icon" th:field="*{icon}"
+                                   th:classappend="${#fields.hasErrors('icon')} ? 'is-invalid'"
+                                   maxlength="50" placeholder="💳">
+                            <div class="invalid-feedback" th:errors="*{icon}">Ошибка</div>
+                        </div>
+                        <button type="submit" class="btn btn-neon w-100">Добавить категорию</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

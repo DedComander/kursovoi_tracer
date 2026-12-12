@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  FontName Arial
+  FontSize 11
+}
+title Диаграмма последовательности — добавление операции (расход)
+
+actor "Пользователь" as user
+participant "Браузер\n(Thymeleaf)" as browser
+participant "CabinetController" as ctrl
+participant "TransactionService" as svc
+participant "TransactionRepository" as repo
+participant "CurrencyService" as cur
+database "БД" as db
+
+user -> browser : заполняет форму, нажимает «Добавить»
+browser -> ctrl : POST /transactions (TransactionForm)
+activate ctrl
+ctrl -> ctrl : @Valid (Bean Validation)
+
+ctrl -> svc : add(form, userId)
+activate svc
+svc -> repo : найти счёт findByIdAndUserId
+repo -> db : SELECT
+db --> repo : account
+repo --> svc : account
+
+svc -> svc : проверка: расход < баланса
+
+svc -> cur : getRate(currency, base, date)
+activate cur
+cur -> db : SELECT курс на дату
+db --> cur : rate
+cur --> svc : rate
+deactivate cur
+
+svc -> svc : amount_base = amount * rate
+
+svc -> repo : save(transaction)
+repo -> db : INSERT transactions
+svc -> svc : обновить баланс счёта
+svc -> repo : save(account)
+repo -> db : UPDATE accounts
+db --> repo : ok
+repo --> svc : ok
+deactivate svc
+
+svc --> ctrl : сохранённая операция
+ctrl -> browser : redirect /transactions
+deactivate ctrl
+browser --> user : список операций обновлён
+@enduml

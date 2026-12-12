@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam actor {
+  FontName Arial
+  FontSize 12
+}
+skinparam usecase {
+  BackgroundColor #F5F8FC
+  BorderColor #2E5B8A
+  FontName Arial
+  FontSize 12
+}
+left to right direction
+title Диаграмма вариантов использования
+
+actor "Пользователь" as user
+actor "Администратор" as admin
+
+rectangle "Персональный финансовый трекер" {
+  usecase "Регистрация и вход" as UC1
+  usecase "Управление счетами" as UC2
+  usecase "Учёт доходов и расходов" as UC3
+  usecase "Управление категориями" as UC4
+  usecase "Установка бюджетов и лимитов" as UC5
+  usecase "Просмотр уведомлений" as UC6
+  usecase "Просмотр аналитики" as UC7
+  usecase "Формирование отчёта (PDF)" as UC8
+  usecase "Управление пользователями" as UC9
+  usecase "Управление справочниками" as UC10
+}
+
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+user --> UC5
+user --> UC6
+user --> UC7
+user --> UC8
+
+admin --> UC1
+admin --> UC9
+admin --> UC10
+
+UC5 ..> UC6 : <<include>>
+UC7 ..> UC8 : <<extend>>
+@enduml

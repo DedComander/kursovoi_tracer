@@ -1,0 +1,138 @@
+@startuml
+!pragma layout smetana
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam entity {
+  BackgroundColor #F5F8FC
+  BorderColor #2E5B8A
+  FontName Arial
+  FontSize 11
+}
+hide circle
+title Логическая модель данных
+
+entity "Пользователь\n(User)" as user {
+  * id
+  --
+  * name
+  * email
+  * password_hash
+  * role
+  * base_currency
+  monthly_limit
+  enabled
+}
+
+entity "Счёт\n(Account)" as account {
+  * id
+  --
+  * name
+  * type
+  * currency
+  * balance
+  is_active
+}
+
+entity "Категория\n(Category)" as category {
+  * id
+  --
+  * name
+  * type
+  is_system
+  parent_id
+  icon
+}
+
+entity "Операция\n(Transaction)" as tx {
+  * id
+  --
+  * amount
+  * currency
+  * amount_base
+  * exchange_rate
+  * type
+  * date
+  description
+}
+
+entity "Бюджет\n(Budget)" as budget {
+  * id
+  --
+  * limit_amount
+  * currency
+  * period
+  is_active
+}
+
+entity "Уведомление\n(Notification)" as notif {
+  * id
+  --
+  * type
+  * message
+  is_read
+}
+
+entity "Тег\n(Tag)" as tag {
+  * id
+  --
+  * name
+  * color
+}
+
+entity "Перевод\n(Transfer)" as transfer {
+  * id
+  --
+  * amount
+  * currency
+  * direction
+  * date
+}
+
+entity "Цель\n(Goal)" as goal {
+  * id
+  --
+  * name
+  * target_amount
+  * current_amount
+  deadline
+}
+
+entity "Регулярный платёж\n(RecurringPayment)" as recurring {
+  * id
+  --
+  * type
+  * amount
+  * currency
+  * frequency
+  * next_date
+}
+
+entity "Курс валюты\n(ExchangeRate)" as rate {
+  * id
+  --
+  * from_currency
+  * to_currency
+  * rate
+  * date
+}
+
+user ||--o{ account : "владеет"
+user ||--o{ category : "создаёт"
+user ||--o{ tx : "ведёт"
+user ||--o{ budget : "устанавливает"
+user ||--o{ notif : "получает"
+user ||--o{ tag : "создаёт"
+user ||--o{ transfer : "выполняет"
+user ||--o{ goal : "ставит"
+user ||--o{ recurring : "настраивает"
+
+account ||--o{ tx : "содержит"
+category ||--o{ tx : "классифицирует"
+category ||--o{ category : "родитель"
+category ||--o{ budget : "лимит на"
+
+account ||--o{ transfer : "источник/приёмник"
+account ||--o{ recurring : "списание"
+
+tx }o--o{ tag : "transaction_tags"
+@enduml

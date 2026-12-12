@@ -1,0 +1,74 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam component {
+  BackgroundColor #F5F8FC
+  BorderColor #2E5B8A
+  FontName Arial
+  FontSize 12
+}
+skinparam database {
+  BackgroundColor #EAF3EA
+  BorderColor #3A7D3A
+}
+skinparam node {
+  BackgroundColor #FFF7E6
+  BorderColor #B8860B
+}
+title Диаграмма компонентов (слои MVC)
+
+package "Представление (View)" {
+  [Thymeleaf-шаблоны\ndashboard / accounts / transactions] as view
+}
+
+package "Контроллеры (Controller)" {
+  [AuthController] as authc
+  [CabinetController] as cabinet
+  [GlobalModelAttributes] as gma
+}
+
+package "Сервисы (Service)" {
+  [UserService] as usersvc
+  [AccountService] as acctsvc
+  [TransactionService] as txsvc
+  [CurrencyService] as cursvc
+  [AppUserDetailsService] as detsvc
+}
+
+package "Репозитории (Repository)" {
+  [UserRepository] as userrepo
+  [AccountRepository] as acctrepo
+  [CategoryRepository] as catrepo
+  [TransactionRepository] as txrepo
+  [ExchangeRateRepository] as raterepo
+}
+
+package "Безопасность" {
+  [SecurityConfig] as sec
+}
+
+database "H2 / PostgreSQL" as db
+node "Браузер" as browser
+
+browser --> view : HTTP
+view ..> authc : "форма логина/регистрации"
+view ..> cabinet : "кабинет"
+authc ..> usersvc
+cabinet ..> acctsvc
+cabinet ..> txsvc
+gma ..> detsvc
+usersvc ..> userrepo
+acctsvc ..> acctrepo
+txsvc ..> txrepo
+txsvc ..> catrepo
+txsvc ..> raterepo
+txsvc ..> cursvc
+cursvc ..> raterepo
+sec ..> detsvc
+
+userrepo ..> db
+acctrepo ..> db
+catrepo ..> db
+txrepo ..> db
+raterepo ..> db
+@enduml

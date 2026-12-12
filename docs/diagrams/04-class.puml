@@ -1,0 +1,184 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam class {
+  BackgroundColor #F5F8FC
+  BorderColor #2E5B8A
+  FontName Arial
+  FontSize 11
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B8860B
+  FontName Arial
+  FontSize 11
+}
+hide empty methods
+title UML-диаграмма классов (доменная модель)
+
+class User {
+  - id : Long
+  - name : String
+  - email : String
+  - passwordHash : String
+  - baseCurrency : Currency
+  - monthlyLimit : BigDecimal
+  - enabled : boolean
+  - createdAt : LocalDateTime
+}
+
+class Account {
+  - id : Long
+  - name : String
+  - type : AccountType
+  - currency : Currency
+  - balance : BigDecimal
+  - active : boolean
+}
+
+class Category {
+  - id : Long
+  - name : String
+  - type : CategoryType
+  - system : boolean
+  - icon : String
+}
+
+class Transaction {
+  - id : Long
+  - type : TransactionType
+  - amount : BigDecimal
+  - currency : Currency
+  - amountBase : BigDecimal
+  - exchangeRate : BigDecimal
+  - description : String
+  - date : LocalDate
+}
+
+class Budget {
+  - id : Long
+  - limitAmount : BigDecimal
+  - currency : Currency
+  - period : BudgetPeriod
+  - active : boolean
+}
+
+class Notification {
+  - id : Long
+  - type : NotificationType
+  - message : String
+  - read : boolean
+}
+
+class Tag {
+  - id : Long
+  - name : String
+  - color : String
+}
+
+class Transfer {
+  - id : Long
+  - amount : BigDecimal
+  - currency : Currency
+  - direction : TransferDirection
+  - date : LocalDate
+}
+
+class Goal {
+  - id : Long
+  - name : String
+  - targetAmount : BigDecimal
+  - currentAmount : BigDecimal
+  - deadline : LocalDate
+}
+
+class RecurringPayment {
+  - id : Long
+  - type : CategoryType
+  - amount : BigDecimal
+  - currency : Currency
+  - frequency : Frequency
+  - nextDate : LocalDate
+}
+
+class ExchangeRate {
+  - id : Long
+  - fromCurrency : Currency
+  - toCurrency : Currency
+  - rate : BigDecimal
+  - date : LocalDate
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+enum AccountType {
+  CASH
+  CARD
+  E_WALLET
+  SAVINGS
+}
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+enum Currency {
+  RUB
+  USD
+}
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+enum BudgetPeriod {
+  MONTHLY
+}
+enum NotificationType {
+  BUDGET_EXCEEDED
+  MONTHLY_LIMIT_REACHED
+  GOAL_REACHED
+}
+enum TransferDirection {
+  INTERNAL
+  INCOMING
+  OUTGOING
+}
+enum Frequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+User "1" *-- "*" Account
+User "1" *-- "*" Category
+User "1" *-- "*" Transaction
+User "1" *-- "*" Budget
+User "1" *-- "*" Notification
+User "1" *-- "*" Tag
+User "1" *-- "*" Transfer
+User "1" *-- "*" Goal
+User "1" *-- "*" RecurringPayment
+
+Account "1" *-- "*" Transaction
+Category "1" o-- "*" Transaction
+Category "0..1" o-- "*" Category : parent
+Category "1" o-- "*" Budget
+Account "1" o-- "*" Transfer
+Account "1" o-- "*" RecurringPayment
+
+Transaction "*" o-- "*" Tag : transaction_tags
+
+User --> Role
+Account --> AccountType
+Category --> CategoryType
+Transaction --> TransactionType
+Transaction --> Currency
+Budget --> BudgetPeriod
+Notification --> NotificationType
+Transfer --> TransferDirection
+RecurringPayment --> Frequency
+RecurringPayment --> CategoryType
+@enduml
