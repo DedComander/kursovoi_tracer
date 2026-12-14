@@ -6,6 +6,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 public class SecurityConfig {
@@ -23,6 +25,12 @@ public class SecurityConfig {
                 .requestMatchers("/h2-console/**").permitAll()      // только для разработки с H2
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
+
+            .exceptionHandling(ex -> ex
+                 .defaultAuthenticationEntryPointFor(
+                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                 request -> request.getServletPath().startsWith("/api/")))
+
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/dashboard", true)

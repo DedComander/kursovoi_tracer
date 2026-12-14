@@ -22,10 +22,15 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+
+
     @Transactional(readOnly = true)
     public boolean emailExists(String email) {
         return userRepository.existsByEmailIgnoreCase(email.trim());
     }
+
+
+
 
     @Transactional(readOnly = true)
     public User getByEmail(String email) {
@@ -33,12 +38,14 @@ public class UserService {
                 .orElseThrow(() -> new BusinessException("Пользователь не найден"));
     }
 
+
+
     @Transactional
     public User register(RegisterForm form) {
         User user = new User();
         user.setName(form.getName().trim());
         user.setEmail(form.getEmail().trim().toLowerCase(Locale.ROOT));
-        user.setPasswordHash(passwordEncoder.encode(form.getPassword())); // НФ1: пароль хранится в виде хеша
+        user.setPasswordHash(passwordEncoder.encode(form.getPassword()));
         user.setRole(Role.USER);
         return userRepository.save(user);
     }

@@ -1,7 +1,10 @@
 package com.financetracker.controller;
 
 import com.financetracker.dto.AccountForm;
+import com.financetracker.dto.CategoryBar;
+import com.financetracker.dto.ReportPeriod;
 import com.financetracker.dto.TransactionForm;
+import com.financetracker.dto.api.CategoryExpense;
 import com.financetracker.exception.BusinessException;
 import com.financetracker.model.Account;
 import com.financetracker.model.Transaction;
@@ -11,6 +14,7 @@ import com.financetracker.model.enums.Currency;
 import com.financetracker.repository.CategoryRepository;
 import com.financetracker.service.AccountService;
 import com.financetracker.service.NotificationService;
+import com.financetracker.service.ReportService;
 import com.financetracker.service.TransactionService;
 import com.financetracker.service.UserService;
 import jakarta.validation.Valid;
@@ -24,6 +28,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.Principal;
 import java.util.List;
 
@@ -35,17 +40,20 @@ public class CabinetController {
     private final TransactionService transactionService;
     private final NotificationService notificationService;
     private final CategoryRepository categoryRepository;
+    private final ReportService reportService;
 
     public CabinetController(UserService userService,
                              AccountService accountService,
                              TransactionService transactionService,
                              NotificationService notificationService,
-                             CategoryRepository categoryRepository) {
+                             CategoryRepository categoryRepository,
+                             ReportService reportService) {
         this.userService = userService;
         this.accountService = accountService;
         this.transactionService = transactionService;
         this.notificationService = notificationService;
         this.categoryRepository = categoryRepository;
+        this.reportService = reportService;
     }
 
     // ---------- главная страница кабинета ----------
@@ -65,7 +73,31 @@ public class CabinetController {
         model.addAttribute("income", totals[0]);
         model.addAttribute("expense", totals[1]);
         model.addAttribute("recent", transactionService.recent(user.getId(), 10));
+        model.addAttribute("categoryBars", categoryBars(principal.getName()));
         return "dashboard";
+    }
+
+    /** Расходы по категориям за текущий месяц — полоски внизу дашборда. */
+    private List<CategoryBar> categoryBars(String email) {
+        List<CategoryExpense> expenses = reportService
+                .expensesByCategory(email, ReportPeriod.resolve(null, null));
+        BigDecimal max = expenses.stream()
+                .map(CategoryExpense::amount)
+                .max(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO);
+        return expenses.stream()
+                .map(e -> new CategoryBar(e.category(), e.amount(), percent(e.amount(), max)))
+                .toList();
+    }
+
+    private int percent(BigDecimal amount, BigDecimal max) {
+        if (max.signum() == 0) {
+            return 0;
+        }
+        int value = amount.multiply(BigDecimal.valueOf(100))
+                .divide(max, 0, RoundingMode.HALF_UP)
+                .intValue();
+        return Math.max(4, value);
     }
 
     // ---------- счета ----------

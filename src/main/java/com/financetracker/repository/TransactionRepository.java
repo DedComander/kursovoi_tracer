@@ -25,6 +25,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Intege
     @EntityGraph(attributePaths = {"account"})
     Optional<Transaction> findByIdAndUserId(Integer id, Integer userId);
 
+    @EntityGraph(attributePaths = {"account", "category"})
+    List<Transaction> findByUserIdAndDateBetweenOrderByDateDescIdDesc(
+            Integer userId, LocalDate from, LocalDate to);
+
     /** Сумма операций по категории за период в базовой валюте пользователя. */
     @Query("select coalesce(sum(t.amountBase), 0) from Transaction t " +
            "where t.user.id = :userId and t.category.id = :categoryId and t.type = :type " +
